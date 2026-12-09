@@ -53,7 +53,7 @@ export const RESOURCES: Record<string, Resource> = {
     table: "generation_examples",
     title: "AI generation examples",
     singular: "example",
-    lede: "Few-shot examples of the booth’s voice. Up to five active ones go into each prompt, for their chain or for every chain.",
+    lede: "Few-shot examples of the photo booth’s voice. Up to five active ones go into each prompt, for their chain or for every chain.",
     order: { column: "created_at", ascending: false },
     headline: "caption",
     fields: [

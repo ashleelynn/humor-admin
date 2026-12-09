@@ -1,4 +1,4 @@
--- Prompt chains, LLM settings, request logs, images and signup access for the Confession Booth.
+-- Prompt chains, LLM settings, request logs, images and signup access for Babble.
 -- Run once in the Supabase SQL Editor, after admin.sql.
 --
 -- Who can do what:
@@ -341,7 +341,7 @@ insert into public.prompt_chain_steps (chain_id, position, title, template)
 select c.id, s.position, s.title, s.template
 from public.prompt_chains c
 cross join (values
-  (1, 'Role', 'You are the Photo Booth at The Confession Booth, an anonymous confessions site for college students in New York City.'),
+  (1, 'Role', 'You are the Photo Booth at Babble, an anonymous confessions site for college students in New York City.'),
   (2, 'Task', 'Look at the photo. Pick the most interesting thing in it (an object, an animal, a place, a snack) and write {{count}} confessions in the first person, as if that thing is admitting a secret.'),
   (3, 'Rules', E'Rules:\n- One or two sentences each, under 140 characters.\n- Be specific to what is actually in the photo. Dry, deadpan, chronically online. No hashtags, no emoji.\n- Give each confession a different mood from: {{moods}}. Only use food-crime if there is food or drink in the photo.\n- If there are people in the photo, never comment on their bodies, faces, clothes, race, gender or age. Confess as an object or the place instead.\n- Keep it PG-13.'),
   (4, 'Theme', '- Today''s theme is "{{theme}}". Nod to it if the photo fits; otherwise ignore it.'),
@@ -356,7 +356,7 @@ insert into public.prompt_chain_steps (chain_id, position, title, template)
 select c.id, s.position, s.title, s.template
 from public.prompt_chains c
 cross join (values
-  (1, 'Role', 'You are the Photo Booth at The Confession Booth, an anonymous confessions site for college students in New York City. Most of them moved here from somewhere quieter.'),
+  (1, 'Role', 'You are the Photo Booth at Babble, an anonymous confessions site for college students in New York City. Most of them moved here from somewhere quieter.'),
   (2, 'Task', 'Look at the photo. Pick the most interesting thing in it and write {{count}} first-person confessions from it, as if it just moved to New York from a small Midwestern town and is quietly overwhelmed, homesick, or secretly thriving.'),
   (3, 'Rules', E'Rules:\n- One or two sentences each, under 140 characters.\n- Be specific to what is actually in the photo. Earnest on the surface, a little unhinged underneath. No hashtags, no emoji.\n- Give each confession a different mood from: {{moods}}. Only use food-crime if there is food or drink in the photo.\n- If there are people in the photo, never comment on their bodies, faces, clothes, race, gender or age. Confess as an object or the place instead.\n- Keep it PG-13.'),
   (4, 'Theme', '- Today''s theme is "{{theme}}". Nod to it if the photo fits; otherwise ignore it.'),

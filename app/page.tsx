@@ -113,7 +113,7 @@ export default async function Overview() {
   const maxTheme = Math.max(1, ...themeRows.map((t) => t.drops));
 
   return (
-    <Shell email={user.email ?? ""} title="Overview" lede="Everything happening in the booth, live from the database. Times are New York time.">
+    <Shell email={user.email ?? ""} title="Overview" lede="Everything happening on Babble, live from the database. Times are New York time.">
       {error && <p className="notice is-error">Some data didn’t load: {error.message}</p>}
 
       <section className="tiles" aria-label="Totals">
@@ -130,7 +130,7 @@ export default async function Overview() {
 
       <section className="grid-2">
         <article className="panel">
-          <h2>When the booth is busiest</h2>
+          <h2>When Babble is busiest</h2>
           <p className="muted small">
             Confessions, drops and votes by hour.{" "}
             {peakHour !== null && (

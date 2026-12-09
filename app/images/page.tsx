@@ -22,7 +22,7 @@ export default async function ImagesPage({ searchParams }: { searchParams: Promi
   const users = new Map(((uRes.data ?? []) as AdminUser[]).map((u) => [u.id, u]));
 
   return (
-    <Shell email={user.email ?? ""} title="Images" lede={`${count(images.length, "image")} in the booth-photos bucket. Booth drops are added automatically.`}>
+    <Shell email={user.email ?? ""} title="Images" lede={`${count(images.length, "image")} in the booth-photos bucket. Photo booth drops are added automatically.`}>
       {msg && <p className="notice">{msg}</p>}
       {(err || iRes.error) && <p className="notice is-error">{err ?? iRes.error?.message}</p>}
 
@@ -49,7 +49,7 @@ export default async function ImagesPage({ searchParams }: { searchParams: Promi
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photoUrl(img.path)} alt={img.alt_text ?? ""} loading="lazy" />
               <p className="muted small">
-                #{img.id} · {img.source === "booth" ? "Booth drop" : "Admin upload"} · {img.uploaded_by ? displayName(users.get(img.uploaded_by)) : "Unknown"} ·{" "}
+                #{img.id} · {img.source === "booth" ? "Photo booth drop" : "Admin upload"} · {img.uploaded_by ? displayName(users.get(img.uploaded_by)) : "Unknown"} ·{" "}
                 {formatWhen(img.created_at)}
                 {dropId && (
                   <>

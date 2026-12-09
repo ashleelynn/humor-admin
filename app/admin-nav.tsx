@@ -6,7 +6,7 @@ import { signOut } from "./actions";
 
 const GROUPS = [
   {
-    label: "Booth",
+    label: "Babble",
     links: [
       { href: "/", label: "Overview" },
       { href: "/media", label: "Media" },
@@ -39,7 +39,7 @@ export function AdminNav({ email }: { email: string }) {
     <header className="topbar">
       <div className="topbar-row">
         <Link href="/" className="wordmark">
-          Booth <em>Admin</em>
+          Babble <em>Admin</em>
         </Link>
         <form action={signOut} className="whoami">
           <span className="muted small">{email}</span>

@@ -45,16 +45,17 @@ export function themeFor(now = new Date()) {
 // Saved verbatim in generations.prompt, next to the photo and the model that answered it.
 export function captionPrompt({ theme, context }: { theme: string; context: string }) {
   const lines = [
-    "You are the Photo Booth at The Confession Booth, an anonymous confessions site for college students in New York City.",
+    "You are the Photo Booth at Babble, an anonymous confessions site for college students in New York City.",
     "",
-    `Look at the photo. Pick the most interesting thing in it (an object, an animal, a place, a snack) and write ${CAPTIONS_PER_DROP} confessions in the first person, as if that thing is admitting a secret.`,
+    `Look at the photo. Pick the most interesting thing in it (an object, an animal, a place, a snack) and write ${CAPTIONS_PER_DROP} short, deadpan captions that treat it as if it has a secret. Write in the third person, about the thing itself.`,
     "",
     "Rules:",
     "- One or two sentences each, under 140 characters.",
     "- Be specific to what is actually in the photo. Dry, deadpan, chronically online. No hashtags, no emoji.",
     `- Give each confession a different mood from: ${MOODS.map((m) => m.id).join(", ")}. Only use food-crime if there is food or drink in the photo.`,
-    "- If there are people in the photo, never comment on their bodies, faces, clothes, race, gender or age. Confess as an object or the place instead.",
+    "- If there are people in the photo, never comment on their bodies, faces, clothes, race, gender or age. Describe the place or the moment instead.",
     "- Keep it PG-13.",
+    "- Write in the third person. Never use I, me, my, we or us.",
     `- Today's theme is "${theme}". Nod to it if the photo fits; otherwise ignore it.`,
     "- Also write alt text: one plain, literal sentence describing the photo for someone using a screen reader.",
   ];
