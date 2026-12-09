@@ -24,10 +24,10 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  // Also refreshes the session cookie when it has expired.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Also refreshes the session cookie when it has expired. getClaims checks the JWT signature locally
+  // (the project uses ES256 signing keys), so most navigations skip a round trip to Supabase Auth.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const path = request.nextUrl.pathname;
   if (PUBLIC_PATHS.some((p) => path.startsWith(p))) return response;

@@ -59,13 +59,6 @@ export async function saveRow(formData: FormData) {
   const id = Number(formData.get("_id")) || null;
   const values = parse(resource.fields, formData, resource.slug);
 
-  // Only one default model: clear the old default first.
-  if (resource.table === "llm_models" && values.is_default === true) {
-    const clear = supabase.from("llm_models").update({ is_default: false }).eq("is_default", true);
-    const { error } = id ? await clear.neq("id", id) : await clear;
-    if (error) back(resource.slug, "err", explain(error.message, error.code));
-  }
-
   const { error } = id
     ? await supabase.from(resource.table).update(values).eq("id", id)
     : await supabase.from(resource.table).insert(values);

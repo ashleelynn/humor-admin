@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { MOODS } from "@/lib/confessions";
 import { CAPTIONS_PER_DROP } from "@/lib/photo-booth";
-import { assemblePrompt, type PersonaContext, personaBlock, PLACEHOLDERS } from "@/lib/prompt-template";
+import { assemblePrompt, PLACEHOLDERS } from "@/lib/prompt-template";
 import { useToast } from "../toast";
 import { type SavedStep, saveChainSteps, type StepDraft } from "./actions";
 
@@ -11,7 +11,6 @@ type Row = StepDraft & { key: string };
 export type PreviewData = {
   terms: string;
   examples: { chain_id: number | null; line: string }[];
-  personas: (PersonaContext & { id: number })[];
 };
 
 let uid = 0;
@@ -105,8 +104,6 @@ export function StepEditor({
   }
 
   // ---------------------------------------------------------------- preview
-  const [previewPersona, setPreviewPersona] = useState<number | "">(preview.personas[0]?.id ?? "");
-  const persona = preview.personas.find((p) => p.id === previewPersona) ?? null;
   const assembled = assemblePrompt(
     draft.map((r) => r.template),
     {
@@ -120,7 +117,6 @@ export function StepEditor({
         .slice(0, 5)
         .map((e) => e.line)
         .join("\n"),
-      persona: personaBlock(persona),
     },
   );
 
@@ -225,7 +221,7 @@ export function StepEditor({
               value={r.template}
               maxLength={2000}
               rows={Math.min(14, Math.max(3, r.template.split("\n").length + 1))}
-              placeholder="Prompt text. Use {{theme}}, {{persona}} and other placeholders."
+              placeholder="Prompt text. Use {{theme}}, {{count}} and other placeholders."
               aria-label={`Step ${i + 1} prompt`}
               onChange={(e) => update(r.key, { template: e.target.value })}
             />
@@ -255,28 +251,14 @@ export function StepEditor({
           ))}
         </dl>
         <p className="muted small">
-          A step that uses an optional placeholder is skipped when that value is empty. If no step uses {"{{persona}}"}, the
-          guest&apos;s persona is added at the top of the prompt.
+          A step that uses an optional placeholder is skipped when that value is empty.
         </p>
       </details>
 
       <section className="preview" aria-label="Prompt preview">
-        <div className="panel-head">
-          <div>
-            <h3>What Claude gets</h3>
-            <p className="muted small">Live preview of this draft with a sample photo. Updates as you type.</p>
-          </div>
-          <label className="preview-persona small">
-            Preview as
-            <select className="field select" value={previewPersona} onChange={(e) => setPreviewPersona(e.target.value ? Number(e.target.value) : "")}>
-              <option value="">No persona</option>
-              {preview.personas.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div>
+          <h3>What Claude gets</h3>
+          <p className="muted small">Live preview of this draft with a sample photo. Updates as you type.</p>
         </div>
         <pre className="prompt">{assembled || "(Empty: add a step to see the prompt.)"}</pre>
       </section>

@@ -14,16 +14,14 @@ export async function CrudPage({ slug, searchParams }: { slug: string; searchPar
   const { msg, err } = await searchParams;
 
   const needs = new Set(resource.fields.map((f) => f.options).filter(Boolean));
-  const [rowsRes, chainsRes, providersRes] = await Promise.all([
+  const [rowsRes, chainsRes] = await Promise.all([
     supabase.from(resource.table).select("*").order(resource.order.column, { ascending: resource.order.ascending }),
     needs.has("chains") ? supabase.from("prompt_chains").select("id, name").order("id") : Promise.resolve({ data: [] }),
-    needs.has("providers") ? supabase.from("llm_providers").select("id, name").order("name") : Promise.resolve({ data: [] }),
   ]);
   const rows = (rowsRes.data ?? []) as Row[];
   const options: Record<string, Option[]> = {
     moods: MOOD_OPTIONS,
     chains: ((chainsRes.data ?? []) as { id: number; name: string }[]).map((c) => ({ value: String(c.id), label: c.name })),
-    providers: ((providersRes.data ?? []) as { id: number; name: string }[]).map((p) => ({ value: String(p.id), label: p.name })),
   };
 
   const display = (f: Field, value: unknown) => {

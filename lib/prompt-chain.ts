@@ -3,27 +3,24 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { MOODS } from "./confessions";
 import { CAPTIONS_PER_DROP, captionPrompt } from "./photo-booth";
-import { assemblePrompt, type PersonaContext, personaBlock } from "./prompt-template";
+import { assemblePrompt } from "./prompt-template";
 
 export type BoothModel = { id: number | null; apiModelId: string; maxTokens: number };
 export type BoothPrompt = { prompt: string; chainId: number | null; model: BoothModel };
 
 // Used only if the settings tables are empty or unreadable, so the booth never goes down over config.
-const FALLBACK_MODEL: BoothModel = { id: null, apiModelId: process.env.ANTHROPIC_MODEL || "claude-opus-5-5", maxTokens: 16000 };
+const FALLBACK_MODEL: BoothModel = { id: null, apiModelId: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", maxTokens: 16000 };
 
 type Step = { chain_id: number; position: number; template: string };
 
-export async function buildBoothPrompt(
-  supabase: SupabaseClient,
-  { theme, context, persona }: { theme: string; context: string; persona?: PersonaContext | null },
-): Promise<BoothPrompt> {
+export async function buildBoothPrompt(supabase: SupabaseClient, { theme, context }: { theme: string; context: string }): Promise<BoothPrompt> {
   const [chainsRes, mixRes, stepsRes, termsRes, examplesRes, modelsRes] = await Promise.all([
     supabase.from("prompt_chains").select("id").eq("is_active", true),
     supabase.from("prompt_chain_mix").select("chain_id, weight"),
     supabase.from("prompt_chain_steps").select("chain_id, position, template").order("position"),
     supabase.from("terms").select("term, definition").eq("is_active", true).order("term"),
     supabase.from("generation_examples").select("chain_id, scene, mood, caption").eq("is_active", true),
-    supabase.from("llm_models").select("id, api_model_id, max_tokens, is_default, llm_providers!inner(slug, is_active)").eq("is_active", true),
+    supabase.from("llm_models").select("id, api_model_id, max_tokens, is_default").eq("is_active", true),
   ]);
 
   const model = pickModel(modelsRes.data ?? []);
@@ -50,7 +47,6 @@ export async function buildBoothPrompt(
       context,
       terms,
       examples,
-      persona: personaBlock(persona ?? null),
     },
   );
 
@@ -69,15 +65,11 @@ function pickChain(mix: { chain_id: number; weight: number }[]) {
   return mix[mix.length - 1].chain_id;
 }
 
-type ModelRow = { id: number; api_model_id: string; max_tokens: number; is_default: boolean; llm_providers: unknown };
+type ModelRow = { id: number; api_model_id: string; max_tokens: number; is_default: boolean };
 
-// The booth talks to Anthropic, so only Anthropic models with an active provider count.
+// Every model is an Anthropic model. Use the default one; if none is marked default, Sonnet; else any active one.
 function pickModel(rows: ModelRow[]): BoothModel {
-  const usable = rows.filter((m) => {
-    const p = (Array.isArray(m.llm_providers) ? m.llm_providers[0] : m.llm_providers) as { slug?: string; is_active?: boolean } | null;
-    return p?.slug === "anthropic" && p.is_active;
-  });
-  const chosen = usable.find((m) => m.is_default) ?? usable[0];
+  const chosen = rows.find((m) => m.is_default) ?? rows.find((m) => m.api_model_id === "claude-sonnet-5-5") ?? rows[0];
   return chosen ? { id: chosen.id, apiModelId: chosen.api_model_id, maxTokens: chosen.max_tokens } : FALLBACK_MODEL;
 }
 
@@ -86,7 +78,6 @@ export async function logGenerationRequest(
   supabase: SupabaseClient,
   entry: {
     chainId: number | null;
-    personaId?: number | null;
     modelId: number | null;
     generationId: number | null;
     theme: string;
@@ -109,7 +100,6 @@ export async function logGenerationRequest(
     p_error: entry.error,
     p_duration_ms: entry.durationMs,
     p_response: entry.response,
-    p_persona_id: entry.personaId ?? null,
   });
   // Logging must never break a drop.
   if (error) console.error("Logging the generation request failed", error);

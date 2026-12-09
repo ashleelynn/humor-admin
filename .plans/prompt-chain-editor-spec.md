@@ -2,6 +2,8 @@
 
 Status: built on 2026-12-09 (humor-admin `feature/chain-editor`, Humor-Project-week1 `feature/persona-picker`), from interview on 2026-12-09
 
+> **Update 2026-12-09: personas removed.** The persona feature (§3 persona rows, §5.3, §6, persona acceptance criteria) was dropped. In its place the mix panel has **New chain**: create a chain from a copy of an existing one or a starter template, with a starting weight. The booth's `feature/persona-picker` branch was reverted, and `supabase/remove-personas.sql` drops the tables.
+>
 > **Where the build differs from this spec**
 > - No `prompt_snapshot` column. `generation_requests.prompt` already stores the exact prompt, so only `persona_id` was added.
 > - Placeholders use the existing `{{key}}` syntax. There is a single `{{persona}}` block, not `{persona.*}` fields.

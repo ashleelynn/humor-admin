@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { MOODS, isMood, MAX_LENGTH, type MoodId } from "./confessions";
 import { CAPTIONS_PER_DROP } from "./photo-booth";
 
-const DEFAULT_MODEL = "claude-opus-5-5";
+const DEFAULT_MODEL = "claude-sonnet-5-5";
 
 export type LoggedResponse = { model: string; stop_reason: string | null; input_tokens: number; output_tokens: number; raw_text: string };
 
