@@ -19,6 +19,7 @@ const GROUPS = [
     label: "AI",
     links: [
       { href: "/prompt-chains", label: "Prompt chains" },
+      { href: "/personas", label: "Personas" },
       { href: "/terms", label: "Terms" },
       { href: "/examples", label: "Examples" },
       { href: "/llm-models", label: "Models" },
