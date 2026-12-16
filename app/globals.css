@@ -248,7 +248,7 @@ summary { cursor: pointer; font-weight: 700; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--kohlrabi); flex: none; }
 .editor-panel { gap: 20px; }
 .editor { display: grid; gap: 16px; }
-.editor-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; margin: 0 -12px; border-radius: var(--radius-field); background: rgb(255 254 253 / .94); backdrop-filter: blur(6px); border: 1px solid var(--line); }
+.editor-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; margin: 0 -12px; border-radius: var(--radius-field); background: rgb(255 254 253 / .94); backdrop-filter: blur(6px); border: 1px solid var(--line); min-height: 56px; }
 .editor-status { color: var(--ink-3); }
 .editor-status.is-dirty { color: var(--aubergine); font-weight: 700; }
 .step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }

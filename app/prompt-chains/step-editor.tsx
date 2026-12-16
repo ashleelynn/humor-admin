@@ -124,16 +124,19 @@ export function StepEditor({
     <div className="editor">
       <div className="editor-bar">
         <p className={`small editor-status${dirty ? " is-dirty" : ""}`} aria-live="polite">
-          {pending ? "Saving…" : dirty ? `Unsaved changes (${changedCount})` : "All changes saved"}
+          {pending ? "Saving…" : dirty ? `Unsaved changes (${changedCount})` : "✓ All changes saved"}
         </p>
-        <div className="panel-actions">
-          <button type="button" className="btn ghost small" onClick={() => setDraft(saved)} disabled={!dirty || pending}>
-            Discard
-          </button>
-          <button type="button" className="btn small" onClick={() => save(draft, saved)} disabled={!dirty || pending}>
-            {pending ? "Saving…" : "Save steps"}
-          </button>
-        </div>
+        {/* Like the mix panel: the buttons only show when there is something to save. */}
+        {(dirty || pending) && (
+          <div className="panel-actions">
+            <button type="button" className="btn ghost small" onClick={() => setDraft(saved)} disabled={pending}>
+              Discard
+            </button>
+            <button type="button" className="btn small" onClick={() => save(draft, saved)} disabled={pending}>
+              {pending ? "Saving…" : "Save steps"}
+            </button>
+          </div>
+        )}
       </div>
 
       <ol className="step-list">
