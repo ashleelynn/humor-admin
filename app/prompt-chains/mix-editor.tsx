@@ -111,9 +111,15 @@ export function MixEditor({
               Discard
             </button>
           )}
-          <button className="btn small" type="submit" disabled={!dirty || invalid || pending}>
-            {pending ? "Saving…" : dirty ? "Save mix" : "Saved"}
-          </button>
+          {dirty ? (
+            <button className="btn small" type="submit" disabled={invalid || pending}>
+              {pending ? "Saving…" : "Save mix"}
+            </button>
+          ) : (
+            <span className="small editor-status" aria-live="polite">
+              {pending ? "Saving…" : "✓ Saved"}
+            </span>
+          )}
         </div>
       </div>
 
