@@ -8,7 +8,7 @@ export function CreateForm({ themes, today }: { themes: string[]; today: string 
   return (
     <form action={action} className="panel form-grid">
       <h2>Create a drop</h2>
-      <p className="muted small">Upload a photo and Claude writes three captions, just like the booth. No daily limit for admins.</p>
+      <p className="muted small">Upload a photo and Claude writes three captions, just like the photo booth. No daily limit for admins.</p>
       <label>
         Photo
         <input className="field" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required />

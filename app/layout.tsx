@@ -8,8 +8,8 @@ const serif = Source_Serif_4({ subsets: ["latin"], axes: ["opsz"], display: "swa
 const sans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "Booth Admin",
-  description: "The back office for The Confession Booth.",
+  title: "Babble Admin",
+  description: "The back office for Babble.",
   robots: { index: false, follow: false },
 };
 

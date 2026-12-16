@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { signOut } from "../actions";
 
-export const metadata = { title: "No access · Booth Admin" };
+export const metadata = { title: "No access · Babble Admin" };
 
 export default async function DeniedPage() {
   const supabase = createClient(await cookies());

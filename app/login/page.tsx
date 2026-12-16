@@ -1,13 +1,13 @@
 import { signInWithGoogle } from "../actions";
 
-export const metadata = { title: "Sign in · Booth Admin" };
+export const metadata = { title: "Sign in · Babble Admin" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
     <main className="gate">
       <div className="gate-card">
-        <p className="eyebrow">The Confession Booth</p>
+        <p className="eyebrow">Babble</p>
         <h1>Back office</h1>
         <p className="muted">Superadmins only. Sign in with the Google account that has admin access.</p>
         <form action={signInWithGoogle}>

@@ -1,6 +1,6 @@
-# Booth Admin
+# Babble Admin
 
-The back office for [The Confession Booth](https://github.com/ashleelynn/Humor-Project-week1). It shares that app's Supabase database.
+The back office for [Babble](https://github.com/ashleelynn/Humor-Project-week1). It shares that app's Supabase database.
 
 | Page | What it does |
 | --- | --- |
@@ -12,7 +12,7 @@ The back office for [The Confession Booth](https://github.com/ashleelynn/Humor-P
 | **Prompt chains** (`/prompt-chains`) | **Read** each chain and its ordered steps; **read/update** the mix (how often each chain is used). |
 | **Terms** (`/terms`) | **CRUD** the campus/city vocabulary added to prompts. |
 | **Examples** (`/examples`) | **CRUD** the few-shot AI generation examples added to prompts. |
-| **Models** / **Providers** (`/llm-models`, `/llm-providers`) | **CRUD** LLM models and providers. The booth calls the default model. |
+| **Models** / **Providers** (`/llm-models`, `/llm-providers`) | **CRUD** LLM models and providers. Babble calls the default model. |
 | **Requests** (`/requests`) | **Read** every generation request: who, which chain and model, how long, and whether it worked. |
 | **Responses** (`/llm-responses`) | **Read** exactly what the LLM sent back, with token counts and stop reason. |
 | **Signup domains** / **Whitelist** | **CRUD** allowed signup domains and whitelisted emails. A database trigger refuses new accounts outside them. |

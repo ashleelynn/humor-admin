@@ -1,22 +1,24 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/utils/supabase/server";
 import { PHOTO_BUCKET } from "./photo-booth";
 
 // Every page and server action calls this first, on top of the middleware check.
 // The database checks is_superadmin again on every admin query, so this is the third lock, not the only one.
-export async function requireAdmin() {
+// getClaims verifies the session JWT locally against the project's signing keys (ES256), so there's
+// no round trip to Supabase Auth. cache() runs it once per request even if several components ask.
+export const requireAdmin = cache(async () => {
   const supabase = createClient(await cookies());
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) redirect("/login");
 
   const { data: isSuperadmin } = await supabase.rpc("is_superadmin");
   if (isSuperadmin !== true) redirect("/denied");
 
-  return { supabase, user };
-}
+  return { supabase, user: { id: claims.sub, email: (claims.email as string | undefined) ?? null } };
+});
 
 export type AdminUser = {
   id: string;
