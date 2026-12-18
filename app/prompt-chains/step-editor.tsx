@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { MOODS } from "@/lib/confessions";
 import { CAPTIONS_PER_DROP } from "@/lib/photo-booth";
 import { assemblePrompt, PLACEHOLDERS } from "@/lib/prompt-template";
@@ -17,6 +17,11 @@ let uid = 0;
 const newKey = () => `k${++uid}`;
 const toRows = (steps: { id: number | null; title: string; template: string }[]): Row[] =>
   steps.map((s) => ({ id: s.id, title: s.title, template: s.template, key: newKey() }));
+const MAX_TEMPLATE = 2000;
+// The text just before the caret when someone is partway through typing a placeholder, e.g. "{{th".
+const PARTIAL = /\{\{(\w*)$/;
+type Suggest = { key: string; start: number; query: string; index: number };
+
 const same = (a: Row[], b: Row[]) =>
   a.length === b.length && a.every((r, i) => r.id === b[i].id && r.title === b[i].title && r.template === b[i].template);
 
@@ -55,6 +60,57 @@ export function StepEditor({
 
   // ---------------------------------------------------------------- editing
   const update = (key: string, patch: Partial<StepDraft>) => setDraft((d) => d.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  // ---------------------------------------------------------------- placeholders
+  // Each step has its own row of placeholder chips, and typing "{{" opens a short list to pick from.
+  const areas = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const carets = useRef<Record<string, number>>({});
+  const [suggest, setSuggest] = useState<Suggest | null>(null);
+  const matches = suggest ? PLACEHOLDERS.filter((p) => p.key.startsWith(suggest.query)) : [];
+
+  function insertInto(rowKey: string, text: string, from: number, to: number) {
+    const row = draft.find((x) => x.key === rowKey);
+    if (!row) return;
+    const next = row.template.slice(0, from) + text + row.template.slice(to);
+    if (next.length > MAX_TEMPLATE) return;
+    update(rowKey, { template: next });
+    const caret = from + text.length;
+    carets.current[rowKey] = caret;
+    setSuggest(null);
+    requestAnimationFrame(() => {
+      const el = areas.current[rowKey];
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(caret, caret);
+    });
+  }
+
+  // From a chip: at the caret if the step has been clicked into, otherwise at the end.
+  function insertPlaceholder(rowKey: string, placeholder: string) {
+    const row = draft.find((x) => x.key === rowKey);
+    if (!row) return;
+    const at = Math.min(carets.current[rowKey] ?? row.template.length, row.template.length);
+    insertInto(rowKey, `{{${placeholder}}}`, at, at);
+  }
+
+  // From the typing list: replaces the "{{th" already typed.
+  function pickSuggestion(rowKey: string, placeholder: string) {
+    if (!suggest || suggest.key !== rowKey) return;
+    const end = carets.current[rowKey] ?? suggest.start;
+    insertInto(rowKey, `{{${placeholder}}}`, suggest.start, end);
+  }
+
+  function trackTyping(rowKey: string, el: HTMLTextAreaElement) {
+    const caret = el.selectionStart ?? el.value.length;
+    carets.current[rowKey] = caret;
+    const m = PARTIAL.exec(el.value.slice(0, caret));
+    const query = m?.[1].toLowerCase() ?? "";
+    setSuggest(
+      m && PLACEHOLDERS.some((p) => p.key.startsWith(query))
+        ? { key: rowKey, start: caret - m[0].length, query, index: 0 }
+        : null,
+    );
+  }
   const remove = (key: string) => setDraft((d) => d.filter((r) => r.key !== key));
   const insertAfter = (index: number) => {
     const row: Row = { id: null, title: "", template: "", key: newKey() };
@@ -104,20 +160,21 @@ export function StepEditor({
   }
 
   // ---------------------------------------------------------------- preview
+  const sampleValues: Record<string, string> = {
+    count: String(CAPTIONS_PER_DROP),
+    moods: MOODS.map((m) => m.id).join(", "),
+    theme: "Bodega cats",
+    context: "my roommate's cat judging me from the fridge",
+    terms: preview.terms,
+    examples: preview.examples
+      .filter((e) => e.chain_id === null || e.chain_id === chainId)
+      .slice(0, 5)
+      .map((e) => e.line)
+      .join("\n"),
+  };
   const assembled = assemblePrompt(
     draft.map((r) => r.template),
-    {
-      count: String(CAPTIONS_PER_DROP),
-      moods: MOODS.map((m) => m.id).join(", "),
-      theme: "Bodega cats",
-      context: "my roommate's cat judging me from the fridge",
-      terms: preview.terms,
-      examples: preview.examples
-        .filter((e) => e.chain_id === null || e.chain_id === chainId)
-        .slice(0, 5)
-        .map((e) => e.line)
-        .join("\n"),
-    },
+    sampleValues,
   );
 
   return (
@@ -220,16 +277,86 @@ export function StepEditor({
               </div>
             </div>
             <textarea
+              ref={(el) => {
+                areas.current[r.key] = el;
+              }}
               className="field step-template"
               value={r.template}
-              maxLength={2000}
+              maxLength={MAX_TEMPLATE}
               rows={Math.min(14, Math.max(3, r.template.split("\n").length + 1))}
-              placeholder="Prompt text. Use {{theme}}, {{count}} and other placeholders."
+              placeholder="Prompt text. Type {{ or click a placeholder below to add one."
               aria-label={`Step ${i + 1} prompt`}
-              onChange={(e) => update(r.key, { template: e.target.value })}
+              aria-autocomplete="list"
+              aria-expanded={suggest?.key === r.key && matches.length > 0}
+              onChange={(e) => {
+                update(r.key, { template: e.target.value });
+                trackTyping(r.key, e.target);
+              }}
+              onSelect={(e) => {
+                carets.current[r.key] = e.currentTarget.selectionStart ?? r.template.length;
+              }}
+              onBlur={() => setSuggest((s) => (s?.key === r.key ? null : s))}
+              onKeyDown={(e) => {
+                if (!suggest || suggest.key !== r.key || matches.length === 0) return;
+                if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                  e.preventDefault();
+                  const step = e.key === "ArrowDown" ? 1 : -1;
+                  setSuggest({ ...suggest, index: (suggest.index + step + matches.length) % matches.length });
+                } else if (e.key === "Enter" || e.key === "Tab") {
+                  e.preventDefault();
+                  pickSuggestion(r.key, matches[Math.min(suggest.index, matches.length - 1)].key);
+                } else if (e.key === "Escape") {
+                  setSuggest(null);
+                }
+              }}
             />
+            {suggest?.key === r.key && matches.length > 0 && (
+              <ul className="ph-suggest" role="listbox" aria-label="Placeholders">
+                {matches.map((p, idx) => (
+                  <li key={p.key}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={idx === suggest.index}
+                      className={idx === suggest.index ? "is-active" : undefined}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pickSuggestion(r.key, p.key)}
+                    >
+                      <code>{`{{${p.key}}}`}</code>
+                      <span>{p.meaning}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="ph-chips" role="group" aria-label={`Placeholders for step ${i + 1}`}>
+              <span className="ph-chips-label">Placeholders:</span>
+              {PLACEHOLDERS.map((p) => {
+                const used = r.template.includes(`{{${p.key}}}`);
+                const empty = used && !sampleValues[p.key];
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    className={["ph-chip", used && "is-used", empty && "is-empty"].filter(Boolean).join(" ")}
+                    title={`${p.meaning}. ${
+                      empty
+                        ? "In this step, but empty right now, so the step is skipped."
+                        : used
+                          ? "In this step and filled in when it runs. Click to add it again."
+                          : "Click to add it at the cursor."
+                    }`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => insertPlaceholder(r.key, p.key)}
+                  >
+                    {used && <span aria-hidden="true">{empty ? "○ " : "✓ "}</span>}
+                    {`{{${p.key}}}`}
+                  </button>
+                );
+              })}
+            </div>
             <div className="step-foot">
-              <span className="muted small">{r.template.length.toLocaleString()} / 2,000</span>
+              <span className="muted small">{r.template.length.toLocaleString()} / {MAX_TEMPLATE.toLocaleString()}</span>
               <button type="button" className="link-btn small" onClick={() => insertAfter(i)}>
                 + Insert step below
               </button>
@@ -254,7 +381,8 @@ export function StepEditor({
           ))}
         </dl>
         <p className="muted small">
-          A step that uses an optional placeholder is skipped when that value is empty.
+          A step that uses an optional placeholder is skipped when that value is empty. Each step shows its placeholders
+          underneath: ✓ means it's filled in when the step runs, ○ means it's empty right now.
         </p>
       </details>
 
