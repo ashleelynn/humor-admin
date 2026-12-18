@@ -9,13 +9,12 @@ The back office for [Babble](https://github.com/ashleelynn/Humor-Project-week1).
 | **Users** (`/users`) | **Read** every account: name, email, sign-in method, when they joined and last signed in, and how active they are. |
 | **Votes** (`/votes`) | **Read** every upvote and downvote: who, when, and on which caption. |
 | **Images** (`/images`) | **Create** (upload), **read**, **update** alt text and **delete** images in the booth-photos bucket. |
-| **Prompt chains** (`/prompt-chains`) | **Read** each chain and its ordered steps; **read/update** the mix (how often each chain is used). |
+| **Prompt chains** (`/prompt-chains`) | **CRUD** chains and their ordered steps, and **read/update** the mix (how often each chain is used). |
 | **Terms** (`/terms`) | **CRUD** the campus/city vocabulary added to prompts. |
 | **Examples** (`/examples`) | **CRUD** the few-shot AI generation examples added to prompts. |
-| **Models** / **Providers** (`/llm-models`, `/llm-providers`) | **CRUD** LLM models and providers. Babble calls the default model. |
 | **Requests** (`/requests`) | **Read** every generation request: who, which chain and model, how long, and whether it worked. |
 | **Responses** (`/llm-responses`) | **Read** exactly what the LLM sent back, with token counts and stop reason. |
-| **Signup domains** / **Whitelist** | **CRUD** allowed signup domains and whitelisted emails. A database trigger refuses new accounts outside them. |
+| **Signup domains** (`/signup-domains`) | **CRUD** allowed signup domains. A database trigger refuses new accounts outside them. |
 
 ## Who can get in
 
