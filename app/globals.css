@@ -328,3 +328,11 @@ summary { cursor: pointer; font-weight: 700; }
 .ph-menu button.is-picked { background: var(--lilac); color: inherit; }
 @media (hover: hover) { .ph-menu button:hover { background: var(--lilac); } }
 .ph-check { flex: 0 0 14px; color: var(--aubergine); }
+
+/* "Reads as": each step with its sample values filled in, the values highlighted (also in What Claude gets) */
+.ph-reads { display: grid; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--kohlrabi); border-radius: 0 8px 8px 0; background: var(--wash); }
+.ph-reads-label { font-size: .6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.ph-reads-text { margin: 0; font-size: .875rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ph-reads-text.is-skipped { color: var(--ink-3); font-style: italic; }
+mark.ph-fill { padding: 0 3px; border-radius: 4px; background: var(--lilac); color: var(--kohlrabi); font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+mark.ph-fill.is-empty { background: transparent; color: var(--ink-3); font-weight: 400; font-style: italic; }

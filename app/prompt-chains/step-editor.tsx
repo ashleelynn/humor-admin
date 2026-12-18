@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { MOODS } from "@/lib/confessions";
 import { CAPTIONS_PER_DROP } from "@/lib/photo-booth";
 import { assemblePrompt, PLACEHOLDERS } from "@/lib/prompt-template";
@@ -433,6 +433,18 @@ export function StepEditor({
                 );
               })}
             </div>
+            {/\{\{\w+\}\}/.test(r.template) && (
+              <div className="ph-reads" aria-live="polite">
+                <span className="ph-reads-label">Reads as</span>
+                {skippedFor(r.template, sampleValues) ? (
+                  <p className="ph-reads-text is-skipped">
+                    Skipped in this preview: <code>{`{{${skippedFor(r.template, sampleValues)}}}`}</code> is empty.
+                  </p>
+                ) : (
+                  <p className="ph-reads-text">{fillHighlighted(r.template, sampleValues)}</p>
+                )}
+              </div>
+            )}
             <div className="step-foot">
               <span className="muted small">{r.template.length.toLocaleString()} / {MAX_TEMPLATE.toLocaleString()}</span>
               <button type="button" className="link-btn small" onClick={() => insertAfter(i)}>
@@ -473,11 +485,41 @@ export function StepEditor({
             placeholder chip ▾. Previewing with theme <strong>{sampleValues.theme || "(empty)"}</strong>.
           </p>
         </div>
-        <pre className="prompt">{assembled || "(Empty: add a step to see the prompt.)"}</pre>
+        <pre className="prompt">
+          {assembled
+            ? draft
+                .filter((row) => !skippedFor(row.template, sampleValues))
+                .map((row, n) => (
+                  <Fragment key={row.key}>
+                    {n > 0 && "\n\n"}
+                    {fillHighlighted(row.template, sampleValues)}
+                  </Fragment>
+                ))
+            : "(Empty: add a step to see the prompt.)"}
+        </pre>
       </section>
     </div>
   );
 }
+
+// A step's text with each placeholder swapped for its sample value, the value highlighted.
+function fillHighlighted(template: string, values: Record<string, string>): ReactNode[] {
+  return template.split(/(\{\{\w+\}\})/g).map((part, i) => {
+    const m = /^\{\{(\w+)\}\}$/.exec(part);
+    if (!m) return <Fragment key={i}>{part}</Fragment>;
+    const value = values[m[1]];
+    if (value === undefined) return <Fragment key={i}>{part}</Fragment>;
+    return (
+      <mark key={i} className={value ? "ph-fill" : "ph-fill is-empty"} title={`{{${m[1]}}}`}>
+        {value || `(no ${m[1]})`}
+      </mark>
+    );
+  });
+}
+
+// Same rule as assemblePrompt: a step that needs an optional value that's empty is left out.
+const skippedFor = (template: string, values: Record<string, string>) =>
+  OPTIONAL_PLACEHOLDERS.find((key) => template.includes(`{{${key}}}`) && !values[key]);
 
 function countChanges(saved: Row[], draft: Row[]) {
   const byId = new Map(saved.filter((r) => r.id !== null).map((r) => [r.id, r]));
