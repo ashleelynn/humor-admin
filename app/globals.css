@@ -340,5 +340,4 @@ mark.ph-fill.is-empty { background: transparent; color: var(--ink-3); font-weigh
 /* a placeholder admins can't change (moods): the dropdown explains why instead of listing values */
 .ph-menu-fixed { display: grid; gap: 4px; margin: 4px 8px 6px; font-size: .8125rem; line-height: 1.5; color: var(--ink-2); }
 .ph-menu-fixed .ph-menu-label { margin: 0; }
-.ph-menu.is-right { left: auto; right: 0; }
 .ph-menu-group { display: block; margin: 8px 8px 2px; font-size: .6875rem; font-weight: 600; letter-spacing: .04em; color: var(--kohlrabi); }

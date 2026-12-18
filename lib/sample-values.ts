@@ -1,7 +1,7 @@
 // Sample values for the step editor's preview. Picking one from a placeholder chip's dropdown fills
 // "What Claude gets" with it, so you can read a step the way Claude will. Nothing here is saved:
 // real drops still fill placeholders from the booth (theme of the day, the guest's context, the Terms
-// and Examples pages).
+// page and the saved examples). {{terms}} has no samples here: its dropdown lists the words on the Terms page.
 
 // group puts a small heading over related options in the dropdown (Campus, City, Transplant).
 export type Sample = { label: string; value: string; group?: string };
@@ -52,11 +52,6 @@ export const SAMPLE_VALUES: Record<string, Sample[]> = {
     { group: "Transplant", label: "my mom keeps asking if the subway is safe", value: "my mom keeps asking if the subway is safe" },
     { group: "Transplant", label: "paid $9 for an iced coffee and said thank you", value: "paid $9 for an iced coffee and said thank you" },
     { group: "Transplant", label: "nobody here says hi back and I keep trying", value: "nobody here says hi back and I keep trying" },
-  ],
-  terms: [
-    { group: "Campus", label: "Columbia campus words", value: "- Butler: the main library, open 24 hours during finals\n- Low Steps: the big steps on College Walk where everyone sits\n- JJ's Place: late-night dining under John Jay\n- Ferris: Ferris Booth Commons, the dining hall in Lerner\n- CC: Contemporary Civilization, the Core class with all the reading\n- Lit Hum: Literature Humanities, the other Core class" },
-    { group: "City", label: "NYC city words", value: "- bodega: the corner store, usually with a cat\n- the 1 train: the subway line that stops at 116th St\n- halal cart: late-night street food on the corner\n- MTA: the subway and bus system, always delayed\n- Morningside Heights: the neighborhood around campus\n- Riverside Park: the park along the Hudson, two blocks west" },
-    { group: "Transplant", label: "Words a transplant is still learning", value: "- transplant: someone who moved to New York from somewhere else\n- uptown / downtown: the direction the train goes, not just neighborhoods\n- express vs. local: the express skips stops, which you learn the hard way\n- bodega: a corner store, not a supermarket, and it has a cat\n- schlep: a long, annoying trip, usually with bags\n- stoop: the front steps of a building, where people sit and watch\n- \"the city\": what New Yorkers call Manhattan, even when they live in it" },
   ],
   examples: [
     { group: "Campus", label: "Campus voice", value: "Butler at 2am is a lifestyle, not a location.\nJJ's mozzarella sticks are my emotional support group.\nThe Low Steps have seen more breakups than my group chat." },

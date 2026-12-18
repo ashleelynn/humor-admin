@@ -11,7 +11,6 @@ The back office for [Babble](https://github.com/ashleelynn/Humor-Project-week1).
 | **Images** (`/images`) | **Create** (upload), **read**, **update** alt text and **delete** images in the booth-photos bucket. |
 | **Prompt chains** (`/prompt-chains`) | **CRUD** chains and their ordered steps, and **read/update** the mix (how often each chain is used). |
 | **Terms** (`/terms`) | **CRUD** the campus/city vocabulary added to prompts. |
-| **Examples** (`/examples`) | **CRUD** the few-shot AI generation examples added to prompts. |
 | **Requests** (`/requests`) | **Read** every generation request: who, which chain and model, how long, and whether it worked. |
 | **Responses** (`/llm-responses`) | **Read** exactly what the LLM sent back, with token counts and stop reason. |
 | **Signup domains** (`/signup-domains`) | **CRUD** allowed signup domains. A database trigger refuses new accounts outside them. |

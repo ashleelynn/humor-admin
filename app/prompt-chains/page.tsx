@@ -38,6 +38,7 @@ export default async function PromptChainsPage({ searchParams }: { searchParams:
   }));
   const preview: PreviewData = {
     terms: (tRes.data ?? []).map((t) => `- ${t.term}: ${t.definition}`).join("\n"),
+    termList: (tRes.data ?? []).map((t) => ({ term: t.term as string, definition: t.definition as string })),
     examples: (eRes.data ?? []).map((e) => ({ chain_id: e.chain_id, line: `- Photo: ${e.scene} (${e.mood}) → "${e.caption}"` })),
   };
   const requested = Number(chain);

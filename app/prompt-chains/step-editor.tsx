@@ -11,6 +11,8 @@ import { type SavedStep, saveChainSteps, type StepDraft } from "./actions";
 type Row = StepDraft & { key: string };
 export type PreviewData = {
   terms: string;
+  // The active words on the Terms page, one by one, for the {{terms}} dropdown.
+  termList: { term: string; definition: string }[];
   examples: { chain_id: number | null; line: string }[];
 };
 
@@ -80,14 +82,20 @@ export function StepEditor({
     examples: realExamples,
   }));
   const sampleOptions = (key: string): Sample[] => [
-    ...(key === "terms" && preview.terms ? [{ label: "Your active terms (Terms page)", value: preview.terms }] : []),
-    ...(key === "examples" && realExamples ? [{ label: "Your saved examples (Examples page)", value: realExamples }] : []),
+    // {{terms}} only offers what's on the Terms page: all of it (what real drops get), or one word at a time.
+    ...(key === "terms" && preview.termList.length
+      ? [
+          { group: "Terms page", label: `All ${preview.termList.length} active terms (what drops use)`, value: preview.terms },
+          ...preview.termList.map((t) => ({ group: "Terms page", label: `${t.term}: ${t.definition}`, value: `- ${t.term}: ${t.definition}` })),
+        ]
+      : []),
+    ...(key === "examples" && realExamples ? [{ label: "Your saved examples", value: realExamples }] : []),
     ...(SAMPLE_VALUES[key] ?? []),
     ...(OPTIONAL_PLACEHOLDERS.includes(key) ? [{ label: "Empty (this step gets skipped)", value: "" }] : []),
   ];
 
   // Which chip's dropdown is open. Closes on Escape or a click anywhere outside it.
-  const [menu, setMenu] = useState<{ rowKey: string; ph: string; alignRight: boolean } | null>(null);
+  const [menu, setMenu] = useState<{ rowKey: string; ph: string; shift: number } | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!menu) return;
@@ -384,9 +392,11 @@ export function StepEditor({
                       }`}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => {
-                        // Open to the left when there isn't room for the menu on the right.
+                        // Start the menu under the chip, but slide it left or right so it stays on screen.
                         const left = e.currentTarget.getBoundingClientRect().left;
-                        setMenu(open ? null : { rowKey: r.key, ph: p.key, alignRight: left + 360 > window.innerWidth });
+                        const width = Math.min(340, window.innerWidth * 0.8);
+                        const fits = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+                        setMenu(open ? null : { rowKey: r.key, ph: p.key, shift: fits - left });
                       }}
                     >
                       {used && <span aria-hidden="true">{empty ? "○ " : "✓ "}</span>}
@@ -394,7 +404,7 @@ export function StepEditor({
                       <span className="ph-caret" aria-hidden="true">▾</span>
                     </button>
                     {open && (
-                      <div className={menu.alignRight ? "ph-menu is-right" : "ph-menu"} role="menu" aria-label={`{{${p.key}}} options`}>
+                      <div className="ph-menu" style={{ left: menu.shift }} role="menu" aria-label={`{{${p.key}}} options`}>
                         <p className="ph-menu-meaning">{p.meaning}</p>
                         <button
                           type="button"
