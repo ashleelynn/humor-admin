@@ -4,8 +4,7 @@
 
 // Placeholders a step template can use, with what they're filled with. Shown in the editor's help.
 export const PLACEHOLDERS: { key: string; meaning: string }[] = [
-  { key: "count", meaning: "How many captions to write" },
-  { key: "moods", meaning: "The allowed moods, comma-separated" },
+  { key: "moods", meaning: "All five moods. Fixed: the guest picks the mood by picking a caption" },
   { key: "theme", meaning: "Today's theme" },
   { key: "context", meaning: "What the guest typed about the photo (optional)" },
   { key: "terms", meaning: "Active campus and city terms (optional)" },

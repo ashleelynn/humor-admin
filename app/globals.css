@@ -336,3 +336,8 @@ summary { cursor: pointer; font-weight: 700; }
 .ph-reads-text.is-skipped { color: var(--ink-3); font-style: italic; }
 mark.ph-fill { padding: 0 3px; border-radius: 4px; background: var(--lilac); color: var(--kohlrabi); font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 mark.ph-fill.is-empty { background: transparent; color: var(--ink-3); font-weight: 400; font-style: italic; }
+
+/* a placeholder admins can't change (moods): the dropdown explains why instead of listing values */
+.ph-menu-fixed { display: grid; gap: 4px; margin: 4px 8px 6px; font-size: .8125rem; line-height: 1.5; color: var(--ink-2); }
+.ph-menu-fixed .ph-menu-label { margin: 0; }
+.ph-menu.is-right { left: auto; right: 0; }

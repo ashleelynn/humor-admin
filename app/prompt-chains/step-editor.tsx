@@ -4,7 +4,7 @@ import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState, useTran
 import { MOODS } from "@/lib/confessions";
 import { CAPTIONS_PER_DROP } from "@/lib/photo-booth";
 import { assemblePrompt, PLACEHOLDERS } from "@/lib/prompt-template";
-import { OPTIONAL_PLACEHOLDERS, type Sample, SAMPLE_VALUES } from "@/lib/sample-values";
+import { FIXED_NOTES, OPTIONAL_PLACEHOLDERS, type Sample, SAMPLE_VALUES } from "@/lib/sample-values";
 import { useToast } from "../toast";
 import { type SavedStep, saveChainSteps, type StepDraft } from "./actions";
 
@@ -70,6 +70,8 @@ export function StepEditor({
     .map((e) => e.line)
     .join("\n");
   const [sampleValues, setSampleValues] = useState<Record<string, string>>(() => ({
+    // Not placeholders admins can pick: count is always 3 (older steps may still say {{count}}),
+    // and moods are always all five because the guest picks the mood by picking a caption.
     count: String(CAPTIONS_PER_DROP),
     moods: MOODS.map((m) => m.id).join(", "),
     theme: "Bodega cats",
@@ -85,7 +87,7 @@ export function StepEditor({
   ];
 
   // Which chip's dropdown is open. Closes on Escape or a click anywhere outside it.
-  const [menu, setMenu] = useState<{ rowKey: string; ph: string } | null>(null);
+  const [menu, setMenu] = useState<{ rowKey: string; ph: string; alignRight: boolean } | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!menu) return;
@@ -381,14 +383,18 @@ export function StepEditor({
                             : "Not in this step yet."
                       }`}
                       onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => setMenu(open ? null : { rowKey: r.key, ph: p.key })}
+                      onClick={(e) => {
+                        // Open to the left when there isn't room for the menu on the right.
+                        const left = e.currentTarget.getBoundingClientRect().left;
+                        setMenu(open ? null : { rowKey: r.key, ph: p.key, alignRight: left + 360 > window.innerWidth });
+                      }}
                     >
                       {used && <span aria-hidden="true">{empty ? "○ " : "✓ "}</span>}
                       {`{{${p.key}}}`}
                       <span className="ph-caret" aria-hidden="true">▾</span>
                     </button>
                     {open && (
-                      <div className="ph-menu" role="menu" aria-label={`{{${p.key}}} options`}>
+                      <div className={menu.alignRight ? "ph-menu is-right" : "ph-menu"} role="menu" aria-label={`{{${p.key}}} options`}>
                         <p className="ph-menu-meaning">{p.meaning}</p>
                         <button
                           type="button"
@@ -402,31 +408,40 @@ export function StepEditor({
                         >
                           + Insert <code>{`{{${p.key}}}`}</code> at the cursor
                         </button>
-                        <p className="ph-menu-label">Preview with</p>
-                        <ul>
-                          {sampleOptions(p.key).map((o) => {
-                            const picked = o.value === current;
-                            return (
-                              <li key={o.label}>
-                                <button
-                                  type="button"
-                                  role="menuitemradio"
-                                  aria-checked={picked}
-                                  className={picked ? "is-picked" : undefined}
-                                  title={o.value || "Empty"}
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => {
-                                    setSampleValues((v) => ({ ...v, [p.key]: o.value }));
-                                    setMenu(null);
-                                  }}
-                                >
-                                  <span className="ph-check" aria-hidden="true">{picked ? "✓" : ""}</span>
-                                  {o.label}
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
+                        {FIXED_NOTES[p.key] ? (
+                          <p className="ph-menu-fixed">
+                            <span className="ph-menu-label">Set by Babble</span>
+                            {FIXED_NOTES[p.key]}
+                          </p>
+                        ) : (
+                          <>
+                            <p className="ph-menu-label">Preview with</p>
+                            <ul>
+                              {sampleOptions(p.key).map((o) => {
+                                const picked = o.value === current;
+                                return (
+                                  <li key={o.label}>
+                                    <button
+                                      type="button"
+                                      role="menuitemradio"
+                                      aria-checked={picked}
+                                      className={picked ? "is-picked" : undefined}
+                                      title={o.value || "Empty"}
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => {
+                                        setSampleValues((v) => ({ ...v, [p.key]: o.value }));
+                                        setMenu(null);
+                                      }}
+                                    >
+                                      <span className="ph-check" aria-hidden="true">{picked ? "✓" : ""}</span>
+                                      {o.label}
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

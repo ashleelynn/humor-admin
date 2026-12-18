@@ -5,21 +5,17 @@
 
 export type Sample = { label: string; value: string };
 
+// Placeholders admins can't preview with other values, and why. Babble always writes 3 captions
+// (there is no {{count}} placeholder any more), each in a different mood, and the guest picks one.
+export const FIXED_NOTES: Record<string, string> = {
+  moods:
+    "Always all five moods. Claude gives the 3 captions different moods, and the guest picks which one goes on the wall, so the mood is up to them.",
+};
+
 // Placeholders whose step is skipped when the value is empty (same list as lib/prompt-template.ts).
 export const OPTIONAL_PLACEHOLDERS = ["context", "terms", "examples"];
 
 export const SAMPLE_VALUES: Record<string, Sample[]> = {
-  count: [
-    { label: "1", value: "1" },
-    { label: "3 (what the booth uses)", value: "3" },
-    { label: "5", value: "5" },
-  ],
-  moods: [
-    { label: "All five moods", value: "petty, cringe, unhinged, wholesome, food-crime" },
-    { label: "Petty and unhinged", value: "petty, unhinged" },
-    { label: "Wholesome and food crime", value: "wholesome, food-crime" },
-    { label: "Cringe only", value: "cringe" },
-  ],
   theme: [
     "Bodega cats",
     "Butler at 2am",
