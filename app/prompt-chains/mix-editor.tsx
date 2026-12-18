@@ -167,7 +167,7 @@ export function MixEditor({
                 type="number"
                 min={0}
                 max={100}
-                value={Number.isNaN(weights[c.id]) ? "" : weights[c.id]}
+                value={weights[c.id] === undefined || Number.isNaN(weights[c.id]) ? "" : weights[c.id]}
                 onChange={(e) => setWeights((w) => ({ ...w, [c.id]: e.target.value === "" ? NaN : Number(e.target.value) }))}
               />
             </label>
