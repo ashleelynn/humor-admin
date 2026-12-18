@@ -417,10 +417,12 @@ export function StepEditor({
                           <>
                             <p className="ph-menu-label">Preview with</p>
                             <ul>
-                              {sampleOptions(p.key).map((o) => {
+                              {sampleOptions(p.key).map((o, n, all) => {
                                 const picked = o.value === current;
+                                const heading = o.group && o.group !== all[n - 1]?.group ? o.group : null;
                                 return (
                                   <li key={o.label}>
+                                    {heading && <span className="ph-menu-group">{heading}</span>}
                                     <button
                                       type="button"
                                       role="menuitemradio"
