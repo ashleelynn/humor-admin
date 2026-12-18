@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { MOODS } from "@/lib/confessions";
 import { CAPTIONS_PER_DROP } from "@/lib/photo-booth";
 import { assemblePrompt, PLACEHOLDERS } from "@/lib/prompt-template";
+import { OPTIONAL_PLACEHOLDERS, type Sample, SAMPLE_VALUES } from "@/lib/sample-values";
 import { useToast } from "../toast";
 import { type SavedStep, saveChainSteps, type StepDraft } from "./actions";
 
@@ -60,6 +61,47 @@ export function StepEditor({
 
   // ---------------------------------------------------------------- editing
   const update = (key: string, patch: Partial<StepDraft>) => setDraft((d) => d.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  // ---------------------------------------------------------------- sample values
+  // What the preview fills each placeholder with. Each chip's dropdown changes these; nothing is saved.
+  const realExamples = preview.examples
+    .filter((e) => e.chain_id === null || e.chain_id === chainId)
+    .slice(0, 5)
+    .map((e) => e.line)
+    .join("\n");
+  const [sampleValues, setSampleValues] = useState<Record<string, string>>(() => ({
+    count: String(CAPTIONS_PER_DROP),
+    moods: MOODS.map((m) => m.id).join(", "),
+    theme: "Bodega cats",
+    context: "my roommate's cat judging me from the fridge",
+    terms: preview.terms,
+    examples: realExamples,
+  }));
+  const sampleOptions = (key: string): Sample[] => [
+    ...(key === "terms" && preview.terms ? [{ label: "Your active terms (Terms page)", value: preview.terms }] : []),
+    ...(key === "examples" && realExamples ? [{ label: "Your saved examples (Examples page)", value: realExamples }] : []),
+    ...(SAMPLE_VALUES[key] ?? []),
+    ...(OPTIONAL_PLACEHOLDERS.includes(key) ? [{ label: "Empty (this step gets skipped)", value: "" }] : []),
+  ];
+
+  // Which chip's dropdown is open. Closes on Escape or a click anywhere outside it.
+  const [menu, setMenu] = useState<{ rowKey: string; ph: string } | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(null);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
 
   // ---------------------------------------------------------------- placeholders
   // Each step has its own row of placeholder chips, and typing "{{" opens a short list to pick from.
@@ -160,18 +202,6 @@ export function StepEditor({
   }
 
   // ---------------------------------------------------------------- preview
-  const sampleValues: Record<string, string> = {
-    count: String(CAPTIONS_PER_DROP),
-    moods: MOODS.map((m) => m.id).join(", "),
-    theme: "Bodega cats",
-    context: "my roommate's cat judging me from the fridge",
-    terms: preview.terms,
-    examples: preview.examples
-      .filter((e) => e.chain_id === null || e.chain_id === chainId)
-      .slice(0, 5)
-      .map((e) => e.line)
-      .join("\n"),
-  };
   const assembled = assemblePrompt(
     draft.map((r) => r.template),
     sampleValues,
@@ -334,24 +364,72 @@ export function StepEditor({
               {PLACEHOLDERS.map((p) => {
                 const used = r.template.includes(`{{${p.key}}}`);
                 const empty = used && !sampleValues[p.key];
+                const open = menu?.rowKey === r.key && menu.ph === p.key;
+                const current = sampleValues[p.key];
                 return (
-                  <button
-                    key={p.key}
-                    type="button"
-                    className={["ph-chip", used && "is-used", empty && "is-empty"].filter(Boolean).join(" ")}
-                    title={`${p.meaning}. ${
-                      empty
-                        ? "In this step, but empty right now, so the step is skipped."
-                        : used
-                          ? "In this step and filled in when it runs. Click to add it again."
-                          : "Click to add it at the cursor."
-                    }`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => insertPlaceholder(r.key, p.key)}
-                  >
-                    {used && <span aria-hidden="true">{empty ? "○ " : "✓ "}</span>}
-                    {`{{${p.key}}}`}
-                  </button>
+                  <div key={p.key} className="ph-chip-wrap" ref={open ? menuRef : undefined}>
+                    <button
+                      type="button"
+                      className={["ph-chip", used && "is-used", empty && "is-empty", open && "is-open"].filter(Boolean).join(" ")}
+                      aria-haspopup="menu"
+                      aria-expanded={open}
+                      title={`${p.meaning}. ${
+                        empty
+                          ? "In this step, but empty right now, so the step is skipped."
+                          : used
+                            ? "In this step and filled in when it runs."
+                            : "Not in this step yet."
+                      }`}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => setMenu(open ? null : { rowKey: r.key, ph: p.key })}
+                    >
+                      {used && <span aria-hidden="true">{empty ? "○ " : "✓ "}</span>}
+                      {`{{${p.key}}}`}
+                      <span className="ph-caret" aria-hidden="true">▾</span>
+                    </button>
+                    {open && (
+                      <div className="ph-menu" role="menu" aria-label={`{{${p.key}}} options`}>
+                        <p className="ph-menu-meaning">{p.meaning}</p>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="ph-menu-insert"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setMenu(null);
+                            insertPlaceholder(r.key, p.key);
+                          }}
+                        >
+                          + Insert <code>{`{{${p.key}}}`}</code> at the cursor
+                        </button>
+                        <p className="ph-menu-label">Preview with</p>
+                        <ul>
+                          {sampleOptions(p.key).map((o) => {
+                            const picked = o.value === current;
+                            return (
+                              <li key={o.label}>
+                                <button
+                                  type="button"
+                                  role="menuitemradio"
+                                  aria-checked={picked}
+                                  className={picked ? "is-picked" : undefined}
+                                  title={o.value || "Empty"}
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={() => {
+                                    setSampleValues((v) => ({ ...v, [p.key]: o.value }));
+                                    setMenu(null);
+                                  }}
+                                >
+                                  <span className="ph-check" aria-hidden="true">{picked ? "✓" : ""}</span>
+                                  {o.label}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -382,14 +460,18 @@ export function StepEditor({
         </dl>
         <p className="muted small">
           A step that uses an optional placeholder is skipped when that value is empty. Each step shows its placeholders
-          underneath: ✓ means it's filled in when the step runs, ○ means it's empty right now.
+          underneath: ✓ means it's filled in when the step runs, ○ means it's empty right now. Open a chip ▾ to
+          insert it or to preview the prompt with NYC and Columbia sample values.
         </p>
       </details>
 
       <section className="preview" aria-label="Prompt preview">
         <div>
           <h3>What Claude gets</h3>
-          <p className="muted small">Live preview of this draft with a sample photo. Updates as you type.</p>
+          <p className="muted small">
+            Live preview of this draft with a sample photo. Updates as you type. To try other values, open any
+            placeholder chip ▾. Previewing with theme <strong>{sampleValues.theme || "(empty)"}</strong>.
+          </p>
         </div>
         <pre className="prompt">{assembled || "(Empty: add a step to see the prompt.)"}</pre>
       </section>
