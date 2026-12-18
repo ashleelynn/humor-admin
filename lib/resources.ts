@@ -48,22 +48,6 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "is_active", label: "Active", type: "checkbox", defaultValue: true },
     ],
   },
-  examples: {
-    slug: "examples",
-    table: "generation_examples",
-    title: "AI generation examples",
-    singular: "example",
-    lede: "Few-shot examples of the photo booth’s voice. Up to five active ones go into each prompt, for their chain or for every chain.",
-    order: { column: "created_at", ascending: false },
-    headline: "caption",
-    fields: [
-      { name: "scene", label: "What’s in the photo", type: "text", required: true, max: 200, placeholder: "A cat asleep on bodega cereal boxes" },
-      { name: "caption", label: "Caption", type: "textarea", required: true, max: 280 },
-      { name: "mood", label: "Mood", type: "select", required: true, options: "moods" },
-      { name: "chain_id", label: "Prompt chain", type: "select", options: "chains", emptyLabel: "Every chain" },
-      { name: "is_active", label: "Active", type: "checkbox", defaultValue: true },
-    ],
-  },
   "signup-domains": {
     slug: "signup-domains",
     table: "allowed_signup_domains",

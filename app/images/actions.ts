@@ -3,35 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
-import { MAX_PHOTO_BYTES, PHOTO_BUCKET, PHOTO_TYPES } from "@/lib/photo-booth";
+import { PHOTO_BUCKET } from "@/lib/photo-booth";
 
 const back = (key: "msg" | "err", text: string): never => redirect(`/images?${key}=${encodeURIComponent(text)}`);
 const cleanAlt = (v: FormDataEntryValue | null) => String(v ?? "").replace(/\s+/g, " ").trim();
-
-// CREATE: upload a new image to the booth-photos bucket and record it.
-export async function uploadImage(formData: FormData) {
-  const { supabase } = await requireAdmin();
-  const file = formData.get("file");
-  const alt = cleanAlt(formData.get("alt_text"));
-  if (!(file instanceof File) || file.size === 0) back("err", "Pick an image first.");
-  const photo = file as File;
-  const extension = PHOTO_TYPES[photo.type];
-  if (!extension) back("err", "Images need to be JPG, PNG or WebP.");
-  if (photo.size > MAX_PHOTO_BYTES) back("err", "That image is over 5 MB.");
-  if (alt.length > 300) back("err", "Keep the alt text under 300 characters.");
-
-  const path = `${crypto.randomUUID()}.${extension}`;
-  const { error: uploadError } = await supabase.storage.from(PHOTO_BUCKET).upload(path, photo, { contentType: photo.type });
-  if (uploadError) back("err", uploadError.message);
-
-  const { error } = await supabase.from("images").insert({ path, alt_text: alt || null, source: "admin" });
-  if (error) {
-    await supabase.storage.from(PHOTO_BUCKET).remove([path]);
-    back("err", error.message);
-  }
-  revalidatePath("/images");
-  back("msg", "Image uploaded.");
-}
 
 // UPDATE an image's alt text.
 export async function updateImage(formData: FormData) {

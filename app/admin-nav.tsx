@@ -20,7 +20,6 @@ const GROUPS = [
     links: [
       { href: "/prompt-chains", label: "Prompt chains" },
       { href: "/terms", label: "Terms" },
-      { href: "/examples", label: "Examples" },
       { href: "/requests", label: "Requests" },
       { href: "/llm-responses", label: "Responses" },
     ],

@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { moodFor } from "@/lib/confessions";
-import { THEMES, themeFor } from "@/lib/photo-booth";
 import { type AdminGeneration, type AdminUser, type CaptionRow, count, displayName, formatWhen, photoUrl, requireAdmin } from "@/lib/admin";
 import { Shell } from "../shell";
-import { CreateForm } from "./create-form";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +23,6 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
     <Shell email={user.email ?? ""} title="AI generated media" lede={`${count(generations.length, "photo drop")} and ${count(captions.length, "Claude caption")}. Open one to edit or delete it.`}>
       {msg && <p className="notice">{msg}</p>}
       {error && <p className="notice is-error">{error.message}</p>}
-
-      <CreateForm themes={THEMES} today={themeFor()} />
 
       {generations.length === 0 ? (
         <p className="muted">No drops yet.</p>

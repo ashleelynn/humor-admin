@@ -2,13 +2,13 @@ import Link from "next/link";
 import { type AdminGeneration, type AdminUser, count, displayName, formatWhen, photoUrl, requireAdmin } from "@/lib/admin";
 import { ConfirmButton } from "../media/[id]/confirm-button";
 import { Shell } from "../shell";
-import { deleteImage, updateImage, uploadImage } from "./actions";
+import { deleteImage, updateImage } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 type ImageRow = { id: number; created_at: string; path: string; alt_text: string | null; uploaded_by: string | null; source: string };
 
-// CREATE/READ/UPDATE/DELETE images, including uploading new ones.
+// READ/UPDATE/DELETE images. New images only come from photo booth drops.
 export default async function ImagesPage({ searchParams }: { searchParams: Promise<{ msg?: string; err?: string }> }) {
   const { supabase, user } = await requireAdmin();
   const { msg, err } = await searchParams;
@@ -25,21 +25,6 @@ export default async function ImagesPage({ searchParams }: { searchParams: Promi
     <Shell email={user.email ?? ""} title="Images" lede={`${count(images.length, "image")} in the booth-photos bucket. Photo booth drops are added automatically.`}>
       {msg && <p className="notice">{msg}</p>}
       {(err || iRes.error) && <p className="notice is-error">{err ?? iRes.error?.message}</p>}
-
-      <form action={uploadImage} className="panel form-grid">
-        <h2>Upload an image</h2>
-        <label>
-          Image <span className="muted small">(JPG, PNG or WebP, up to 5 MB)</span>
-          <input className="field" type="file" name="file" accept="image/jpeg,image/png,image/webp" required />
-        </label>
-        <label>
-          Alt text
-          <input className="field" name="alt_text" maxLength={300} placeholder="One plain sentence describing the image" />
-        </label>
-        <button className="btn small" type="submit">
-          Upload
-        </button>
-      </form>
 
       <ul className="image-grid">
         {images.map((img) => {

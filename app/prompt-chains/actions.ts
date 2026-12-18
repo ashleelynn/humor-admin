@@ -66,7 +66,7 @@ const STARTER_STEPS: Omit<StepDraft, "id">[] = [
   {
     title: "Task",
     template:
-      "Look at the photo. Pick the most interesting thing in it and write {{count}} short captions about it, written in the third person, as if it has a secret. Give each one a mood from: {{moods}}.",
+      "Look at the photo. Pick the most interesting thing in it and write 3 short captions about it, written in the third person, as if it has a secret. Give each one a mood from: {{moods}}.",
   },
   { title: "Rules", template: "Rules:\n- One or two sentences each, under 140 characters.\n- Be specific to what is actually in the photo.\n- Write in the third person. Never use I, me, my, we or us.\n- No hashtags, no emoji." },
   { title: "Theme", template: "- Today's theme is \"{{theme}}\". Nod to it if the photo fits; otherwise ignore it." },
